@@ -1,4 +1,6 @@
 package com.example.minesweeper;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -19,10 +21,16 @@ public class Board {
         layout.setHgap(5);
         layout.setVgap(5);
 
-        for (int i = 0; i < 10; i++) {
-            for (int j = 0; j < 10; j++) {
+        Button[][] buttons = new Button[10][10];
+        Square[][] squares = new Square[10][10];
+
+        for (int row = 0; row < buttons.length; row++) {
+            for (int column = 0; column < buttons.length; column++) {
                 Button button = new Button();
-                GridPane.setConstraints(button, i, j);
+                buttons[row][column] = button;
+                Square square = new Square();
+                squares[row][column] = square;
+                GridPane.setConstraints(button, column, row);
                 button.setMinSize(40, 40);
                 layout.getChildren().add(button);
             }
