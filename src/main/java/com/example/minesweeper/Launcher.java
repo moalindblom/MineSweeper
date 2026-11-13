@@ -1,6 +1,9 @@
 package com.example.minesweeper;
 
 import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import java.io.IOException;
 
@@ -15,7 +18,11 @@ public class Launcher extends Application{
         primaryStage.setResizable(false);
         primaryStage.setTitle("MineSweeper");
 
-        Board game = new Board(primaryStage);
-        game.printBoard();
+        Board board = new Board();
+
+        Scene scene = new Scene(board.buildBoard());
+        primaryStage.setScene(scene);
+        primaryStage.show();
+
     }
 }
