@@ -29,4 +29,12 @@ public class Square {
     public int getNearbyMines() {
         return nearbyMines;
     }
+
+    public boolean toggleFlag() {
+        if (!isRevealed) {
+            isFlagged = !isFlagged;
+            return true;
+        }
+        return false;
+    }
 }
