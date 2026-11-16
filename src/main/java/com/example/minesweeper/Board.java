@@ -13,6 +13,11 @@ public class Board {
 
     private final Button[][] buttons = new Button[10][10];
     private final Square[][] squares = new Square[10][10];
+    private boolean gameStarted;
+
+    public Board() {
+        gameStarted = false;
+    }
 
     public GridPane buildBoard() {
         GridPane layout = new GridPane();
@@ -34,8 +39,15 @@ public class Board {
                 layout.add(button, column, row);
 
                 button.setOnMouseClicked(event -> {
+                    if (event.getButton() == MouseButton.PRIMARY) {
+                        if (!square.isRevealed()) {
+                            revealSquare(button, square);
+                        }
+                    }
+
                     if (event.getButton() == MouseButton.SECONDARY) {
-                        if (square.toggleFlag()) {
+                        if (!square.isRevealed()) {
+                            square.toggleFlag();
                             flagSquare(button, square);
                         }
                     }
@@ -45,13 +57,38 @@ public class Board {
         return layout;
     }
 
-    private void flagSquare(Button button, Square square) {
-        Image icon = new Image("hazardIcon.png");
-        ImageView hazardIcon = new ImageView(icon);
-        hazardIcon.setFitWidth(40);
-        hazardIcon.setFitHeight(40);
+    private void revealSquare(Button button, Square square) {
+        Image image = new Image("nukeIcon.png");
+        ImageView nukeIcon = new ImageView(image);
+        nukeIcon.setFitWidth(30);
+        nukeIcon.setFitHeight(30);
 
-        if (square.isFlagged()) {
+        if (!gameStarted) {
+            placeMines();
+            gameStarted = true;
+        }
+
+        if (square.hasMine() && !square.isFlagged()) {
+            square.setRevealed(true);
+            button.setGraphic(nukeIcon);
+            button.setStyle("-fx-background-color: red;" +
+                    "-fx-border-color: gray;" +
+                    "-fx-border-radius: 0;");
+        } else if (!square.isFlagged()) {
+            square.setRevealed(true);
+            button.setStyle("-fx-background-color: white;" +
+                    "-fx-border-color: gray;" +
+                    "-fx-border-radius: 0;");
+        }
+    }
+
+    private void flagSquare(Button button, Square square) {
+        Image flagIcon = new Image("hazardIcon.png");
+        ImageView hazardIcon = new ImageView(flagIcon);
+        hazardIcon.setFitWidth(30);
+        hazardIcon.setFitHeight(30);
+
+        if (square.isFlagged() && !square.isRevealed()) {
             button.setGraphic(hazardIcon);
         } else {
             button.setGraphic(null);
