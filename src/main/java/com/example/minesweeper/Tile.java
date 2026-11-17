@@ -1,6 +1,6 @@
 package com.example.minesweeper;
 
-public class Square {
+public class Tile {
 
     private boolean hasMine;
     private boolean isFlagged;
@@ -9,7 +9,7 @@ public class Square {
     private int row;
     private int column;
 
-    public Square() {
+    public Tile() {
         hasMine = false;
         isFlagged = false;
         isRevealed = false;

@@ -7,12 +7,14 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class Board {
 
     private final Button[][] buttons = new Button[10][10];
-    private final Square[][] squares = new Square[10][10];
+    private final Tile[][] tiles = new Tile[10][10];
     private boolean gameStarted;
 
     public Board() {
@@ -27,28 +29,32 @@ public class Board {
         for (int row = 0; row < buttons.length; row++) {
             for (int column = 0; column < buttons[row].length; column++) {
                 Button button = new Button();
+                buttons[row][column] = button;
+
                 button.setStyle("-fx-background-radius: 0;" +
                         "-fx-background-color: lightgray;" +
                         "-fx-border-color: gray;" +
                         "-fx-border-radius: 0;");
                 button.setMinSize(40, 40);
 
-                buttons[row][column] = button;
-                Square square = new Square();
-                squares[row][column] = square;
+                Tile tile = new Tile();
+                tiles[row][column] = tile;
+
                 layout.add(button, column, row);
 
                 button.setOnMouseClicked(event -> {
                     if (event.getButton() == MouseButton.PRIMARY) {
-                        if (!square.isRevealed()) {
-                            revealSquare(button, square);
+                        if (!gameStarted) {
+                            placeMines();
+                            gameStarted = true;
                         }
+                        revealTile(button, tile);
                     }
 
                     if (event.getButton() == MouseButton.SECONDARY) {
-                        if (!square.isRevealed()) {
-                            square.toggleFlag();
-                            flagSquare(button, square);
+                        if (!tile.isRevealed()) {
+                            tile.toggleFlag();
+                            flagTile(button, tile);
                         }
                     }
                 });
@@ -57,38 +63,33 @@ public class Board {
         return layout;
     }
 
-    private void revealSquare(Button button, Square square) {
+    private void revealTile(Button button, Tile tile) {
         Image image = new Image("nukeIcon.png");
         ImageView nukeIcon = new ImageView(image);
         nukeIcon.setFitWidth(30);
         nukeIcon.setFitHeight(30);
 
-        if (!gameStarted) {
-            placeMines();
-            gameStarted = true;
-        }
-
-        if (square.hasMine() && !square.isFlagged()) {
-            square.setRevealed(true);
+        if (tile.hasMine() && !tile.isFlagged()) {
+            tile.setRevealed(true);
             button.setGraphic(nukeIcon);
             button.setStyle("-fx-background-color: red;" +
                     "-fx-border-color: gray;" +
                     "-fx-border-radius: 0;");
-        } else if (!square.isFlagged()) {
-            square.setRevealed(true);
+        } else if (!tile.isFlagged()) {
+            tile.setRevealed(true);
             button.setStyle("-fx-background-color: white;" +
                     "-fx-border-color: gray;" +
                     "-fx-border-radius: 0;");
         }
     }
 
-    private void flagSquare(Button button, Square square) {
+    private void flagTile(Button button, Tile tile) {
         Image flagIcon = new Image("hazardIcon.png");
         ImageView hazardIcon = new ImageView(flagIcon);
         hazardIcon.setFitWidth(30);
         hazardIcon.setFitHeight(30);
 
-        if (square.isFlagged() && !square.isRevealed()) {
+        if (tile.isFlagged() && !tile.isRevealed()) {
             button.setGraphic(hazardIcon);
         } else {
             button.setGraphic(null);
@@ -102,13 +103,29 @@ public class Board {
         Random random = new Random();
 
         while (minesPlaced < numberOfMines) {
-            int row = random.nextInt(squares.length);
-            int column = random.nextInt(squares[row].length);
+            int row = random.nextInt(tiles.length);
+            int column = random.nextInt(tiles[row].length);
 
-            if (!squares[row][column].hasMine()) {
-                squares[row][column].setHasMine(true);
+            if (!tiles[row][column].hasMine()) {
+                tiles[row][column].setHasMine(true);
                 minesPlaced++;
             }
         }
+    }
+
+    public List<Tile> getAdjacentTiles(int row, int column) {
+        List<Tile> adjacentTiles = new ArrayList<>();
+
+        for (int r = row - 1; r <= row + 1; r++) {
+            for (int c = column - 1; c <= column + 1; c++) {
+                if (r == row && c == column) {
+                    continue;
+                }
+                if (r >= 0 && r < tiles.length && c >= 0 && c < tiles[r].length ) {
+                    adjacentTiles.add(tiles[r][c]);
+                }
+            }
+        }
+        return adjacentTiles;
     }
 }
