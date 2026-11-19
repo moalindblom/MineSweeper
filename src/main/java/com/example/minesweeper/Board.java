@@ -63,39 +63,6 @@ public class Board {
         return layout;
     }
 
-    private void revealTile(Button button, Tile tile) {
-        Image image = new Image("nukeIcon.png");
-        ImageView nukeIcon = new ImageView(image);
-        nukeIcon.setFitWidth(30);
-        nukeIcon.setFitHeight(30);
-
-        if (tile.hasMine() && !tile.isFlagged()) {
-            tile.setRevealed(true);
-            button.setGraphic(nukeIcon);
-            button.setStyle("-fx-background-color: red;" +
-                    "-fx-border-color: gray;" +
-                    "-fx-border-radius: 0;");
-        } else if (!tile.isFlagged()) {
-            tile.setRevealed(true);
-            button.setStyle("-fx-background-color: white;" +
-                    "-fx-border-color: gray;" +
-                    "-fx-border-radius: 0;");
-        }
-    }
-
-    private void flagTile(Button button, Tile tile) {
-        Image flagIcon = new Image("hazardIcon.png");
-        ImageView hazardIcon = new ImageView(flagIcon);
-        hazardIcon.setFitWidth(30);
-        hazardIcon.setFitHeight(30);
-
-        if (tile.isFlagged() && !tile.isRevealed()) {
-            button.setGraphic(hazardIcon);
-        } else {
-            button.setGraphic(null);
-        }
-    }
-
     private void placeMines() {
         int numberOfMines = 10;
         int minesPlaced = 0;
@@ -112,6 +79,56 @@ public class Board {
             }
         }
     }
+    
+    private void flagTile(Button button, Tile tile) {
+        Image flagIcon = new Image("hazardIcon.png");
+        ImageView hazardIcon = new ImageView(flagIcon);
+        hazardIcon.setFitWidth(30);
+        hazardIcon.setFitHeight(30);
+
+        if (tile.isFlagged() && !tile.isRevealed()) {
+            button.setGraphic(hazardIcon);
+        } else {
+            button.setGraphic(null);
+        }
+    }
+
+
+    private void revealTile(Button button, Tile tile) {
+        Image image = new Image("nukeIcon.png");
+        ImageView nukeIcon = new ImageView(image);
+        nukeIcon.setFitWidth(30);
+        nukeIcon.setFitHeight(30);
+
+        if (tile.hasMine() && !tile.isFlagged()) {
+            tile.setRevealed(true);
+            button.setGraphic(nukeIcon);
+            button.setStyle("-fx-background-color: red;" +
+                    "-fx-border-color: gray;" +
+                    "-fx-border-radius: 0;");
+        } else if (!tile.isFlagged()) {
+            reveal(tile);
+            button.setStyle("-fx-background-color: white;" +
+                    "-fx-border-color: gray;" +
+                    "-fx-border-radius: 0;");
+        }
+    }
+
+    public void reveal(Tile tile) {
+        if (tile.isRevealed() || tile.isFlagged()) {
+            return;
+        }
+        tile.setRevealed(true);
+        if (tile.getNearbyMines() == 0) {
+            List<Tile> adjacentTiles =
+                    getAdjacentTiles(tile.getRow(), tile.getColumn());
+
+            for (Tile adjacent : adjacentTiles) {
+                reveal(adjacent);
+            }
+        }
+    }
+
 
     public List<Tile> getAdjacentTiles(int row, int column) {
         List<Tile> adjacentTiles = new ArrayList<>();
@@ -121,7 +138,7 @@ public class Board {
                 if (r == row && c == column) {
                     continue;
                 }
-                if (r >= 0 && r < tiles.length && c >= 0 && c < tiles[r].length ) {
+                if (r >= 0 && r < tiles.length && c >= 0 && c < tiles[r].length) {
                     adjacentTiles.add(tiles[r][c]);
                 }
             }
