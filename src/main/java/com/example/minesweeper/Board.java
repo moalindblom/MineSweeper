@@ -15,11 +15,7 @@ public class Board {
 
     private final Button[][] buttons = new Button[10][10];
     private final Tile[][] tiles = new Tile[10][10];
-    private boolean gameStarted;
-
-    public Board() {
-        gameStarted = false;
-    }
+    private boolean firstClick = true;
 
     public GridPane buildBoard() {
         GridPane layout = new GridPane();
@@ -42,11 +38,14 @@ public class Board {
 
                 layout.add(button, column, row);
 
+                final int firstRow = row;
+                final int firstColumn = column;
+
                 button.setOnMouseClicked(event -> {
                     if (event.getButton() == MouseButton.PRIMARY) {
-                        if (!gameStarted) {
-                            placeMines();
-                            gameStarted = true;
+                        if (firstClick) {
+                            placeMines(firstRow, firstColumn);
+                            firstClick = false;
                         }
                         revealTile(button, tile);
                     }
@@ -63,15 +62,18 @@ public class Board {
         return layout;
     }
 
-    private void placeMines() {
+    private void placeMines(int firstRow, int firstColumn) {
         int numberOfMines = 10;
         int minesPlaced = 0;
-
         Random random = new Random();
 
         while (minesPlaced < numberOfMines) {
             int row = random.nextInt(tiles.length);
             int column = random.nextInt(tiles[row].length);
+
+            if (row == firstRow && column == firstColumn) {
+                continue;
+            }
 
             if (!tiles[row][column].hasMine()) {
                 tiles[row][column].setHasMine(true);
@@ -79,7 +81,7 @@ public class Board {
             }
         }
     }
-    
+
     private void flagTile(Button button, Tile tile) {
         Image flagIcon = new Image("hazardIcon.png");
         ImageView hazardIcon = new ImageView(flagIcon);
@@ -92,7 +94,6 @@ public class Board {
             button.setGraphic(null);
         }
     }
-
 
     private void revealTile(Button button, Tile tile) {
         Image image = new Image("nukeIcon.png");
@@ -107,14 +108,14 @@ public class Board {
                     "-fx-border-color: gray;" +
                     "-fx-border-radius: 0;");
         } else if (!tile.isFlagged()) {
-            reveal(tile);
+            revealAdjacent(tile);
             button.setStyle("-fx-background-color: white;" +
                     "-fx-border-color: gray;" +
                     "-fx-border-radius: 0;");
         }
     }
 
-    public void reveal(Tile tile) {
+    public void revealAdjacent(Tile tile) {
         if (tile.isRevealed() || tile.isFlagged()) {
             return;
         }
@@ -124,11 +125,10 @@ public class Board {
                     getAdjacentTiles(tile.getRow(), tile.getColumn());
 
             for (Tile adjacent : adjacentTiles) {
-                reveal(adjacent);
+                revealAdjacent(adjacent);
             }
         }
     }
-
 
     public List<Tile> getAdjacentTiles(int row, int column) {
         List<Tile> adjacentTiles = new ArrayList<>();
