@@ -35,7 +35,7 @@ public class Board {
                         "-fx-border-radius: 0;");
                 button.setMinSize(40, 40);
 
-                Tile tile = new Tile();
+                Tile tile = new Tile(row, column);
                 tiles[row][column] = tile;
 
                 board.add(button, column, row);

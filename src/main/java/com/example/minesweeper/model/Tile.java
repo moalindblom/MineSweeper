@@ -9,13 +9,13 @@ public class Tile {
     private int row;
     private int column;
 
-    public Tile() {
+    public Tile(int row, int column) {
+        this.row = row;
+        this.column = column;
         hasMine = false;
         isFlagged = false;
         isRevealed = false;
         nearbyMines = 0;
-        row = 0;
-        column = 0;
     }
 
     public boolean hasMine() {
