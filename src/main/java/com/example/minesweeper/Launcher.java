@@ -1,10 +1,8 @@
 package com.example.minesweeper;
 
+import com.example.minesweeper.model.Board;
 import javafx.application.Application;
-import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.layout.GridPane;
-import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import java.io.IOException;
 

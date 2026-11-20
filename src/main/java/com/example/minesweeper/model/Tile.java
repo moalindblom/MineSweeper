@@ -1,4 +1,4 @@
-package com.example.minesweeper;
+package com.example.minesweeper.model;
 
 public class Tile {
 
@@ -9,13 +9,13 @@ public class Tile {
     private int row;
     private int column;
 
-    public Tile() {
+    public Tile(int row, int column) {
+        this.row = row;
+        this.column = column;
         hasMine = false;
         isFlagged = false;
         isRevealed = false;
         nearbyMines = 0;
-        row = 0;
-        column = 0;
     }
 
     public boolean hasMine() {
@@ -29,11 +29,7 @@ public class Tile {
     public boolean isFlagged() {
         return isFlagged;
     }
-
-    public void setFlagged(boolean flagged) {
-        isFlagged = flagged;
-    }
-
+    
     public boolean isRevealed() {
         return isRevealed;
     }
@@ -54,23 +50,13 @@ public class Tile {
         return row;
     }
 
-    public void setRow(int row) {
-        this.row = row;
-    }
-
     public int getColumn() {
         return column;
     }
 
-    public void setColumn(int column) {
-        this.column = column;
-    }
-
-    public boolean toggleFlag() {
+    public void toggleFlag() {
         if (!isRevealed) {
             isFlagged = !isFlagged;
-            return true;
         }
-        return false;
     }
 }
