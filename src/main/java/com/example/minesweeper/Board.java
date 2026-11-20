@@ -15,16 +15,12 @@ public class Board {
 
     private final Button[][] buttons = new Button[10][10];
     private final Tile[][] tiles = new Tile[10][10];
-    private boolean gameStarted;
-
-    public Board() {
-        gameStarted = false;
-    }
+    private boolean firstClick = true;
 
     public GridPane buildBoard() {
-        GridPane layout = new GridPane();
-        layout.setStyle("-fx-background-color: gray;");
-        layout.setPadding(new Insets(10));
+        GridPane board = new GridPane();
+        board.setStyle("-fx-background-color: gray;");
+        board.setPadding(new Insets(10));
 
         for (int row = 0; row < buttons.length; row++) {
             for (int column = 0; column < buttons[row].length; column++) {
@@ -40,13 +36,17 @@ public class Board {
                 Tile tile = new Tile();
                 tiles[row][column] = tile;
 
-                layout.add(button, column, row);
+                board.add(button, column, row);
+
+                final int firstRow = row;
+                final int firstColumn = column;
 
                 button.setOnMouseClicked(event -> {
                     if (event.getButton() == MouseButton.PRIMARY) {
-                        if (!gameStarted) {
-                            placeMines();
-                            gameStarted = true;
+                        if (firstClick) {
+                            placeMines(firstRow, firstColumn);
+                            calculateNearbyMines();
+                            firstClick = false;
                         }
                         revealTile(button, tile);
                     }
@@ -60,26 +60,26 @@ public class Board {
                 });
             }
         }
-        return layout;
+        return board;
     }
 
-    private void revealTile(Button button, Tile tile) {
-        Image image = new Image("nukeIcon.png");
-        ImageView nukeIcon = new ImageView(image);
-        nukeIcon.setFitWidth(30);
-        nukeIcon.setFitHeight(30);
+    private void placeMines(int firstRow, int firstColumn) {
+        int numberOfMines = 10;
+        int minesPlaced = 0;
+        Random random = new Random();
 
-        if (tile.hasMine() && !tile.isFlagged()) {
-            tile.setRevealed(true);
-            button.setGraphic(nukeIcon);
-            button.setStyle("-fx-background-color: red;" +
-                    "-fx-border-color: gray;" +
-                    "-fx-border-radius: 0;");
-        } else if (!tile.isFlagged()) {
-            tile.setRevealed(true);
-            button.setStyle("-fx-background-color: white;" +
-                    "-fx-border-color: gray;" +
-                    "-fx-border-radius: 0;");
+        while (minesPlaced < numberOfMines) {
+            int row = random.nextInt(tiles.length);
+            int column = random.nextInt(tiles[row].length);
+
+            if (row == firstRow && column == firstColumn) {
+                continue;
+            }
+
+            if (!tiles[row][column].hasMine()) {
+                tiles[row][column].setHasMine(true);
+                minesPlaced++;
+            }
         }
     }
 
@@ -96,19 +96,40 @@ public class Board {
         }
     }
 
-    private void placeMines() {
-        int numberOfMines = 10;
-        int minesPlaced = 0;
+    private void revealTile(Button button, Tile tile) {
+        Image image = new Image("nukeIcon.png");
+        ImageView nukeIcon = new ImageView(image);
+        nukeIcon.setFitWidth(30);
+        nukeIcon.setFitHeight(30);
 
-        Random random = new Random();
+        if (tile.hasMine() && !tile.isFlagged()) {
+            tile.setRevealed(true);
+            button.setGraphic(nukeIcon);
+            button.setStyle("-fx-background-color: red;" +
+                    "-fx-border-color: gray;" +
+                    "-fx-border-radius: 0;");
+        } else if (!tile.isFlagged()) {
+            revealAdjacent(tile);
+            button.setStyle("-fx-background-color: white;" +
+                    "-fx-border-color: gray;" +
+                    "-fx-border-radius: 0;");
+            if (tile.getNearbyMines() > 0) {
+                button.setText(String.valueOf(tile.getNearbyMines()));
+            }
+        }
+    }
 
-        while (minesPlaced < numberOfMines) {
-            int row = random.nextInt(tiles.length);
-            int column = random.nextInt(tiles[row].length);
+    public void revealAdjacent(Tile tile) {
+        if (tile.isRevealed() || tile.isFlagged()) {
+            return;
+        }
+        tile.setRevealed(true);
+        if (tile.getNearbyMines() == 0) {
+            List<Tile> adjacentTiles =
+                    getAdjacentTiles(tile.getRow(), tile.getColumn());
 
-            if (!tiles[row][column].hasMine()) {
-                tiles[row][column].setHasMine(true);
-                minesPlaced++;
+            for (Tile adjacent : adjacentTiles) {
+                revealAdjacent(adjacent);
             }
         }
     }
@@ -116,16 +137,32 @@ public class Board {
     public List<Tile> getAdjacentTiles(int row, int column) {
         List<Tile> adjacentTiles = new ArrayList<>();
 
-        for (int r = row - 1; r <= row + 1; r++) {
-            for (int c = column - 1; c <= column + 1; c++) {
-                if (r == row && c == column) {
+        for (int adjacentRow = row - 1; adjacentRow <= row + 1; adjacentRow++) {
+            for (int adjacentColumn = column - 1; adjacentColumn <= column + 1; adjacentColumn++) {
+                if (adjacentRow == row && adjacentColumn == column) {
                     continue;
                 }
-                if (r >= 0 && r < tiles.length && c >= 0 && c < tiles[r].length ) {
-                    adjacentTiles.add(tiles[r][c]);
+                if (adjacentRow >= 0 && adjacentRow < tiles.length && adjacentColumn >= 0 && adjacentColumn < tiles[adjacentRow].length) {
+                    adjacentTiles.add(tiles[adjacentRow][adjacentColumn]);
                 }
             }
         }
         return adjacentTiles;
+    }
+
+    private void calculateNearbyMines() {
+        for (int row = 0; row < tiles.length; row++) {
+            for (int column = 0; column < tiles[row].length; column++) {
+
+                int nearbyMineCount = 0;
+
+                for (Tile adjacentTile : getAdjacentTiles(row, column)) {
+                    if (adjacentTile.hasMine()) {
+                        nearbyMineCount++;
+                    }
+                }
+                tiles[row][column].setNearbyMines(nearbyMineCount);
+            }
+        }
     }
 }
