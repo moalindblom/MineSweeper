@@ -1,4 +1,4 @@
-package com.example.minesweeper;
+package com.example.minesweeper.model;
 
 public class Tile {
 
@@ -66,11 +66,9 @@ public class Tile {
         this.column = column;
     }
 
-    public boolean toggleFlag() {
+    public void toggleFlag() {
         if (!isRevealed) {
             isFlagged = !isFlagged;
-            return true;
         }
-        return false;
     }
 }

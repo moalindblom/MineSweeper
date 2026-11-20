@@ -1,5 +1,6 @@
-package com.example.minesweeper;
+package com.example.minesweeper.model;
 
+import com.example.minesweeper.view.GameView;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
@@ -13,6 +14,7 @@ import java.util.Random;
 
 public class Board {
 
+    private GameView gameView;
     private final Button[][] buttons = new Button[10][10];
     private final Tile[][] tiles = new Tile[10][10];
     private boolean firstClick = true;
@@ -48,6 +50,7 @@ public class Board {
                             calculateNearbyMines();
                             firstClick = false;
                         }
+                        revealAdjacent(tile);
                         revealTile(button, tile);
                     }
 
@@ -83,7 +86,7 @@ public class Board {
         }
     }
 
-    private void flagTile(Button button, Tile tile) {
+    public void flagTile(Button button, Tile tile) {
         Image flagIcon = new Image("hazardIcon.png");
         ImageView hazardIcon = new ImageView(flagIcon);
         hazardIcon.setFitWidth(30);
