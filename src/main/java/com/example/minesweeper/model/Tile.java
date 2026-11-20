@@ -29,11 +29,7 @@ public class Tile {
     public boolean isFlagged() {
         return isFlagged;
     }
-
-    public void setFlagged(boolean flagged) {
-        isFlagged = flagged;
-    }
-
+    
     public boolean isRevealed() {
         return isRevealed;
     }
@@ -54,16 +50,8 @@ public class Tile {
         return row;
     }
 
-    public void setRow(int row) {
-        this.row = row;
-    }
-
     public int getColumn() {
         return column;
-    }
-
-    public void setColumn(int column) {
-        this.column = column;
     }
 
     public void toggleFlag() {
