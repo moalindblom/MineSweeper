@@ -2,17 +2,19 @@ package com.example.minesweeper.model;
 
 import com.example.minesweeper.view.GameView;
 import javafx.geometry.Insets;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 public class Board {
@@ -30,6 +32,7 @@ public class Board {
 
     public VBox getBoardView (){
         text.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
+        vbox.setStyle("-fx-background-color: pink;");
         vbox.setSpacing(10);
         vbox.setPadding(new Insets(10));
         return vbox;
@@ -67,6 +70,11 @@ public class Board {
                         }
                         reveal(tile);
                         updateButtonAppearance();
+
+                        if (tile.hasMine()){
+                            tile.setRevealed(true);
+                            gameOver();
+                        }
                     }
 
                     if (event.getButton() == MouseButton.SECONDARY) {
@@ -192,5 +200,29 @@ public class Board {
                 tiles[row][column].setNearbyMines(nearbyMineCount);
             }
         }
+    }
+
+    public void gameOver(){
+        ButtonType newGameButton = new ButtonType("Nytt spel");
+        ButtonType exitButton = new ButtonType("Avsluta");
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("GAME OVER!");
+        alert.setHeaderText("Du klickade på en mina");
+        alert.setContentText("Vill du spela igen?");
+        alert.getButtonTypes().setAll(newGameButton, exitButton);
+
+        Optional<ButtonType> option = alert.showAndWait();
+        ButtonType choice = option.orElse(exitButton);
+
+        if(choice == newGameButton) {
+            newGame();
+        } else {
+            System.exit(0);
+        }
+    }
+
+    public void newGame(){
+        
     }
 }
