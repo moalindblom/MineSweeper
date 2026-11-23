@@ -7,6 +7,9 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,15 +21,24 @@ public class Board {
     private final Button[][] buttons = new Button[10][10];
     private final Tile[][] tiles = new Tile[10][10];
     private boolean firstClick = true;
+    private int numberOfMinesLeft = 10;
+    Text text = new Text();
+    VBox vbox = new VBox(text, buildBoard());
 
     private final Image flagIcon = new Image("hazardIcon.png");
     private final Image image = new Image("nukeIcon.png");
+
+    public VBox getBoardView (){
+        text.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
+        vbox.setSpacing(10);
+        vbox.setPadding(new Insets(10));
+        return vbox;
+    }
 
     public GridPane buildBoard() {
         GridPane board = new GridPane();
         board.setStyle("-fx-background-color: gray;");
         board.setPadding(new Insets(10));
-
         for (int row = 0; row < buttons.length; row++) {
             for (int column = 0; column < buttons[row].length; column++) {
                 Button button = new Button();
@@ -126,6 +138,13 @@ public class Board {
         } else {
             button.setGraphic(null);
         }
+
+        if (tile.isFlagged()) {
+            numberOfMinesLeft--;
+        } else {
+            numberOfMinesLeft++;
+        }
+        text.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
     }
 
     public void reveal(Tile tile) {

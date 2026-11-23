@@ -19,7 +19,7 @@ public class Launcher extends Application{
 
         Board board = new Board();
 
-        Scene scene = new Scene(board.buildBoard());
+        Scene scene = new Scene(board.getBoardView());
         primaryStage.setScene(scene);
         primaryStage.show();
 
