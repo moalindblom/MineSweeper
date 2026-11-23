@@ -72,7 +72,6 @@ public class Board {
                         updateButtonAppearance();
 
                         if (tile.hasMine()){
-                            tile.setRevealed(true);
                             gameOver();
                         }
                     }
@@ -223,6 +222,22 @@ public class Board {
     }
 
     public void newGame(){
-        
+        for (int row = 0; row < tiles.length; row++) {
+            for (int column = 0; column < tiles[row].length; column++) {
+
+                tiles[row][column].reset();
+
+                buttons[row][column].setText("");
+                buttons[row][column].setStyle("-fx-background-radius: 0;" +
+                        "-fx-background-color: lightgray;" +
+                        "-fx-border-color: gray;" +
+                        "-fx-border-radius: 0;");
+                buttons[row][column].setGraphic(null);
+
+                firstClick = true;
+                numberOfMinesLeft = 10;
+                text.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
+            }
+        }
     }
 }
