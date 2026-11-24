@@ -1,23 +1,16 @@
 package com.example.minesweeper.model;
 
+import javafx.scene.control.Button;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 public class Board {
 
-/*  Här finns representationen av spelplanen
-    Ska inte längre innehålla några grafiska delar
-    Vad som inte är färdigställt:
-    - hasWon()
-    - gameOver()
- */
-
     private final Tile[][] tiles = new Tile[10][10];
-    private boolean firstClick = true;
     private int numberOfMinesLeft = 10;
 
-    private boolean won = false;
     private boolean lost = false;
 
     public Board() {
@@ -27,6 +20,10 @@ public class Board {
                 tiles[row][column] = tile;
             }
         }
+    }
+
+    public Tile getTile(int row, int column){
+        return tiles[row][column];
     }
 
     public void placeMines(int firstRow, int firstColumn) {
@@ -43,7 +40,7 @@ public class Board {
             }
 
             if (!tiles[row][column].hasMine()) {
-                tiles[row][column].setHasMine(true);
+                tiles[row][column].placeMine();
                 minesPlaced++;
             }
         }
@@ -53,11 +50,11 @@ public class Board {
         if (tile.isRevealed() || tile.isFlagged()) {
             return;
         }
-        tile.setRevealed(true);
-
         if (tile.hasMine()) {
             lost = true;
         }
+        tile.revealTile();
+
         if (tile.getNearbyMines() == 0) {
             List<Tile> adjacentTiles =
                     getAdjacentTiles(tile.getRow(), tile.getColumn());
@@ -124,7 +121,6 @@ public class Board {
                 tiles[row][column].reset();
             }
         }
-        firstClick = true;
         numberOfMinesLeft = 10;
     }
 }

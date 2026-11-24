@@ -24,20 +24,12 @@ public class Tile {
         return hasMine;
     }
 
-    public void setHasMine(boolean hasMine) {
-        this.hasMine = hasMine;
-    }
-
     public boolean isFlagged() {
         return isFlagged;
     }
     
     public boolean isRevealed() {
         return isRevealed;
-    }
-
-    public void setRevealed(boolean revealed) {
-        isRevealed = revealed;
     }
 
     public int getNearbyMines() {
@@ -54,6 +46,14 @@ public class Tile {
 
     public int getColumn() {
         return column;
+    }
+
+    public void placeMine(){
+        hasMine = true;
+    }
+
+    public void revealTile(){
+        isRevealed = true;
     }
 
     public void toggleFlag() {
