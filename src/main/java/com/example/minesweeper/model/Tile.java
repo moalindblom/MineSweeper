@@ -59,4 +59,11 @@ public class Tile {
             isFlagged = !isFlagged;
         }
     }
+
+    public void reset(){
+        hasMine = false;
+        isFlagged = false;
+        isRevealed = false;
+        nearbyMines = 0;
+    }
 }
