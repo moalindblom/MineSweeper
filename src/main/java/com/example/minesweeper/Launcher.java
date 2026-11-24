@@ -1,6 +1,7 @@
 package com.example.minesweeper;
 
 import com.example.minesweeper.model.Board;
+import com.example.minesweeper.view.GameView;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -17,9 +18,9 @@ public class Launcher extends Application{
         primaryStage.setResizable(false);
         primaryStage.setTitle("MineSweeper");
 
-        Board board = new Board();
+        GameView gameView = new GameView();
 
-        Scene scene = new Scene(board.getBoardView());
+        Scene scene = new Scene(gameView.getBoardView(), 300, 300);
         primaryStage.setScene(scene);
         primaryStage.show();
 
