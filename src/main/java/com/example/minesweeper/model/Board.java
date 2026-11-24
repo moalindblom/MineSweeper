@@ -1,16 +1,20 @@
 package com.example.minesweeper.model;
 
 import com.example.minesweeper.view.GameView;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,10 +23,13 @@ import java.util.Random;
 
 public class Board {
 
-    private GameView gameView;
     private final Button[][] buttons = new Button[10][10];
     private final Tile[][] tiles = new Tile[10][10];
     private boolean firstClick = true;
+    private boolean won = false;
+    private boolean lost = false;
+
+
     private int numberOfMinesLeft = 10;
     Text text = new Text();
     VBox vbox = new VBox(text, buildBoard());
@@ -30,7 +37,7 @@ public class Board {
     private final Image flagIcon = new Image("hazardIcon.png");
     private final Image image = new Image("nukeIcon.png");
 
-    public VBox getBoardView (){
+    public VBox getBoardView() {
         text.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
         vbox.setStyle("-fx-background-color: pink;");
         vbox.setSpacing(10);
@@ -68,12 +75,11 @@ public class Board {
                             calculateNearbyMines();
                             firstClick = false;
                         }
-                        reveal(tile);
-                        updateButtonAppearance();
-
-                        if (tile.hasMine()){
+                        if (tile.hasMine()) {
                             gameOver();
                         }
+                        reveal(tile);
+                        updateButtonAppearance();
                     }
 
                     if (event.getButton() == MouseButton.SECONDARY) {
@@ -201,7 +207,17 @@ public class Board {
         }
     }
 
-    public void gameOver(){
+    public void hasWon() {
+        for (int row = 0; row < tiles.length; row++) {
+            for (int column = 0; column < tiles[row].length; column++) {
+                if (!tiles[row][column].hasMine()) {
+                    won = true;
+                }
+            }
+        }
+    }
+
+    public void gameOver() {
         ButtonType newGameButton = new ButtonType("Nytt spel");
         ButtonType exitButton = new ButtonType("Avsluta");
 
@@ -214,30 +230,30 @@ public class Board {
         Optional<ButtonType> option = alert.showAndWait();
         ButtonType choice = option.orElse(exitButton);
 
-        if(choice == newGameButton) {
+        if (choice == newGameButton) {
             newGame();
         } else {
             System.exit(0);
         }
     }
 
-    public void newGame(){
+    public void newGame() {
         for (int row = 0; row < tiles.length; row++) {
             for (int column = 0; column < tiles[row].length; column++) {
 
                 tiles[row][column].reset();
 
                 buttons[row][column].setText("");
+                buttons[row][column].setGraphic(null);
                 buttons[row][column].setStyle("-fx-background-radius: 0;" +
                         "-fx-background-color: lightgray;" +
                         "-fx-border-color: gray;" +
                         "-fx-border-radius: 0;");
-                buttons[row][column].setGraphic(null);
 
-                firstClick = true;
-                numberOfMinesLeft = 10;
-                text.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
             }
         }
+        firstClick = true;
+        numberOfMinesLeft = 10;
+        text.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
     }
 }
