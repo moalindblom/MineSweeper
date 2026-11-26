@@ -94,11 +94,8 @@ public class Board {
     }
 
     public boolean hasWon() {
-        for (int row = 0; row < tiles.length; row++) {
-            for (int column = 0; column < tiles[row].length; column++) {
-
-                Tile tile = tiles[row][column];
-
+        for (Tile[] value : tiles) {
+            for (Tile tile : value) {
                 if (!tile.hasMine() && !tile.isRevealed()) {
                     return false;
                 }
@@ -112,9 +109,10 @@ public class Board {
     }
 
     public void newGame() {
-        for (int row = 0; row < tiles.length; row++) {
-            for (int column = 0; column < tiles[row].length; column++) {
-                tiles[row][column].reset();
+        lost = false;
+        for (Tile[] tile : tiles) {
+            for (Tile value : tile) {
+                value.reset();
             }
         }
     }

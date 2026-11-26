@@ -6,8 +6,8 @@ public class Tile {
     private boolean isFlagged;
     private boolean isRevealed;
     private int nearbyMines;
-    private int row;
-    private int column;
+    private final int row;
+    private final int column;
 
     public Tile(int row, int column) {
         this.row = row;

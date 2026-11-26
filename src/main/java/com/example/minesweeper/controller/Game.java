@@ -8,8 +8,8 @@ import javafx.scene.input.MouseButton;
 
 public class Game {
 
-    private Board board;
-    private GameView gameView;
+    private final Board board;
+    private final GameView gameView;
     private boolean firstClick = true;
 
     public Game(Board board, GameView gameView) {
@@ -42,6 +42,23 @@ public class Game {
                                 Tile currentTile = board.getTile(r, c);
                                 gameView.updateButtonAppearance(currentTile);
                             }
+                        }
+
+                        boolean playAgain = false;
+
+                        if (board.gameOver()) {
+                            playAgain = gameView.showGameOver();
+                        } else if (board.hasWon()) {
+                            playAgain = gameView.showVictory();
+                        }
+
+                        if (board.gameOver() || board.hasWon()) {
+                            if (playAgain) {
+                                board.newGame();
+                                firstClick = true;
+                                gameView.refreshBoard();
+                            } else
+                                System.exit(0);
                         }
 
                     } else if (event.getButton() == MouseButton.SECONDARY) {

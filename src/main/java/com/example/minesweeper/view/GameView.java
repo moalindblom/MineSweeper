@@ -2,7 +2,9 @@ package com.example.minesweeper.view;
 
 import com.example.minesweeper.model.Tile;
 import javafx.geometry.Insets;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
@@ -14,15 +16,19 @@ public class GameView {
     private final Button[][] buttons = new Button[10][10];
     private final Image flagIcon = new Image("hazardIcon.png");
     private final Image mineIcon = new Image("nukeIcon.png");
-    Text minesLeftCounter = new Text();
+    private final Text minesLeftCounter = new Text();
     private int numberOfMinesLeft = 10;
+
+    private final ButtonType newGameButton = new ButtonType("Nytt spel");
+    private final ButtonType exitButton = new ButtonType("Avsluta");
+    private final Alert alert = new Alert(Alert.AlertType.INFORMATION);
 
     public Button getButton(int row, int column) {
         return buttons[row][column];
     }
 
     public VBox getBoardView() {
-        minesLeftCounter.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
+        minesLeftCounter.setText("Minor kvar: " + numberOfMinesLeft);
         VBox vBox = new VBox(minesLeftCounter, buildBoard());
         vBox.setStyle("-fx-background-color: pink;");
         vBox.setSpacing(10);
@@ -101,18 +107,41 @@ public class GameView {
         } else {
             numberOfMinesLeft++;
         }
-        minesLeftCounter.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
+        minesLeftCounter.setText("Minor kvar: " + numberOfMinesLeft);
     }
 
-    public void showVictory() {
-//      - Alert att spelaren vunnit med val att spela igen eller avsluta
+    public boolean showVictory() {
+        alert.setTitle("HURRA!");
+        alert.setHeaderText("Du vann!");
+        alert.setContentText("Vill du spela igen?");
+        alert.getButtonTypes().setAll(newGameButton, exitButton);
+
+        return alert.showAndWait().orElse(exitButton) == newGameButton;
     }
 
-    public void showGameOver() {
-//      - Alert att spelaren förlorat med val att spela igen eller avsluta
+    public boolean showGameOver() {
+        alert.setTitle("OJDÅ!");
+        alert.setHeaderText("Du klickade på en mina");
+        alert.setContentText("Vill du spela igen?");
+        alert.getButtonTypes().setAll(newGameButton, exitButton);
+
+        return alert.showAndWait().orElse(exitButton) == newGameButton;
     }
 
     public void refreshBoard() {
-//      - Återställer spelplanens grafik vid anrop av newGame();
+        numberOfMinesLeft = 10;
+        minesLeftCounter.setText("Minor kvar: " + numberOfMinesLeft);
+
+        for (Button[] value : buttons) {
+            for (Button button : value) {
+                button.setGraphic(null);
+                button.setText("");
+                button.setStyle("-fx-background-radius: 0;" +
+                        "-fx-background-color: lightgray;" +
+                        "-fx-border-color: gray;" +
+                        "-fx-border-radius: 0;");
+                button.setMinSize(40, 40);
+            }
+        }
     }
 }
