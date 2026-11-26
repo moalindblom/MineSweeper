@@ -1,7 +1,5 @@
 package com.example.minesweeper.model;
 
-import javafx.scene.control.Button;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;

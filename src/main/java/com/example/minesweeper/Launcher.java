@@ -5,6 +5,7 @@ import com.example.minesweeper.model.Board;
 import com.example.minesweeper.view.GameView;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import java.io.IOException;
 
@@ -23,7 +24,10 @@ public class Launcher extends Application{
         GameView gameView = new GameView();
         Game game = new Game(board, gameView);
 
-        Scene scene = new Scene(gameView.getBoardView());
+        VBox vBox = gameView.getBoardView();
+        game.handleMouseClick();
+
+        Scene scene = new Scene(vBox);
         primaryStage.setScene(scene);
         primaryStage.show();
 

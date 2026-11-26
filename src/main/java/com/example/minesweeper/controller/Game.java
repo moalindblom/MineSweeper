@@ -17,30 +17,41 @@ public class Game {
         this.gameView = gameView;
     }
 
-    public void handleRightMouseClick(int row, int column) {
-        Button button = new Button();
-        Tile tile = board.getTile(row, column);
-        button.setOnMouseClicked(event -> {
-            if (event.getButton() == MouseButton.SECONDARY) {
-                tile.toggleFlag();
-            }
-        });
-    }
+    public void handleMouseClick() {
+        for (int row = 0; row < 10; row++) {
+            for (int column = 0; column < 10; column++) {
 
-    public void handleLeftMouseClick(int row, int column) {
-        Button button = new Button();
-        button.setOnMouseClicked(event -> {
-            Tile tile = board.getTile(row, column);
+                Button button = gameView.getButton(row, column);
 
-            if (event.getButton() == MouseButton.PRIMARY) {
-                if (firstClick) {
-                    board.placeMines(row, column);
-                    board.calculateNearbyMines();
-                    firstClick = false;
-                }
-                board.reveal(tile);
-                gameView.updateButtonAppearance(tile);
+                final int firstRow = row;
+                final int firstColumn = column;
+
+                button.setOnMouseClicked(event -> {
+                    Tile tile = board.getTile(firstRow, firstColumn);
+
+                    if (event.getButton() == MouseButton.PRIMARY) {
+                        if (firstClick) {
+                            board.placeMines(firstRow, firstColumn);
+                            board.calculateNearbyMines();
+                            firstClick = false;
+                        }
+                        board.reveal(tile);
+
+                        for (int r = 0; r < 10; r++) {
+                            for (int c = 0; c < 10; c++) {
+                                Tile currentTile = board.getTile(r, c);
+                                gameView.updateButtonAppearance(currentTile);
+                            }
+                        }
+
+                    } else if (event.getButton() == MouseButton.SECONDARY) {
+                        if (!tile.isRevealed()) {
+                            tile.toggleFlag();
+                            gameView.updateButtonAppearance(tile);
+                        }
+                    }
+                });
             }
-        });
+        }
     }
 }

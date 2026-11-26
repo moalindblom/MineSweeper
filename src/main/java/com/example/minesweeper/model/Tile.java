@@ -2,8 +2,6 @@ package com.example.minesweeper.model;
 
 public class Tile {
 
-    // Här ska metoder in för att ersätta setters i syfte att state för en tile bara kan ändras på ett kontrollerat sätt
-
     private boolean hasMine;
     private boolean isFlagged;
     private boolean isRevealed;

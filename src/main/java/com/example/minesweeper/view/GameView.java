@@ -38,7 +38,8 @@ public class GameView {
         gridPane.setPadding(new Insets(10));
         for (int row = 0; row < buttons.length; row++) {
             for (int column = 0; column < buttons[row].length; column++) {
-                Button button = getButton(row, column);
+                Button button = new Button();
+                buttons[row][column] = button;
 
                 button.setStyle("-fx-background-radius: 0;" +
                         "-fx-background-color: lightgray;" +
@@ -53,13 +54,8 @@ public class GameView {
     }
 
     public void updateButtonAppearance(Tile tile) {
-        Button button = new Button();
-        buttons[tile.getRow()][tile.getColumn()] = button;
+        Button button = buttons[tile.getRow()][tile.getColumn()];
 
-        button.setStyle("-fx-background-radius: 0;" +
-                "-fx-background-color: lightgray;" +
-                "-fx-border-color: gray;" +
-                "-fx-border-radius: 0;");
         button.setMinSize(40, 40);
 
         ImageView hazardIcon = new ImageView(flagIcon);
@@ -70,22 +66,33 @@ public class GameView {
         nukeIcon.setFitWidth(30);
         nukeIcon.setFitHeight(30);
 
-        if (tile.isRevealed()) {
-            button.setStyle("-fx-background-color: white;" +
-                    "-fx-border-color: gray;" +
-                    "-fx-border-radius: 0;");
-            if (tile.getNearbyMines() > 0 && tile.isRevealed() && !tile.isFlagged()) {
-                button.setText(String.valueOf(tile.getNearbyMines()));
-            }
-        } else if (tile.hasMine() && tile.isRevealed()) {
+        button.setGraphic(null);
+        button.setText("");
+        button.setStyle("-fx-background-radius: 0;" +
+                "-fx-background-color: lightgray;" +
+                "-fx-border-color: gray;" +
+                "-fx-border-radius: 0;");
+
+        if (tile.isFlagged() && !tile.isRevealed()) {
+            button.setGraphic(hazardIcon);
+
+        } else if (tile.isRevealed() && tile.hasMine()) {
             button.setGraphic(nukeIcon);
             button.setStyle("-fx-background-color: red;" +
                     "-fx-border-color: gray;" +
                     "-fx-border-radius: 0;");
-        } else if (tile.isFlagged()) {
-            button.setGraphic(hazardIcon);
-        } else
-            button.setGraphic(null);
+
+        } else if (tile.isRevealed() && tile.getNearbyMines() > 0) {
+            button.setText(String.valueOf(tile.getNearbyMines()));
+            button.setStyle("-fx-background-color: white;" +
+                    "-fx-border-color: gray;" +
+                    "-fx-border-radius: 0;");
+
+        } else if (tile.isRevealed()) {
+            button.setStyle("-fx-background-color: white;" +
+                    "-fx-border-color: gray;" +
+                    "-fx-border-radius: 0;");
+        }
     }
 
     public void updateMineCounter() {
