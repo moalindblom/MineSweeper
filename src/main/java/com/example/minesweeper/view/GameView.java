@@ -14,16 +14,16 @@ public class GameView {
     private final Button[][] buttons = new Button[10][10];
     private final Image flagIcon = new Image("hazardIcon.png");
     private final Image mineIcon = new Image("nukeIcon.png");
+    Text minesLeftCounter = new Text();
+    private int numberOfMinesLeft = 10;
 
     public Button getButton(int row, int column) {
         return buttons[row][column];
     }
 
     public VBox getBoardView() {
-        Text text = new Text();
-        text.setText("Minor kvar: "); //INTE KLAR!
-
-        VBox vBox = new VBox(text, buildBoard());
+        minesLeftCounter.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
+        VBox vBox = new VBox(minesLeftCounter, buildBoard());
         vBox.setStyle("-fx-background-color: pink;");
         vBox.setSpacing(10);
         vBox.setPadding(new Insets(10));
@@ -95,10 +95,13 @@ public class GameView {
         }
     }
 
-    public void updateMineCounter() {
-//      - Räknar ner från 10 för varje flagga som placeras
-//      - Räknar upp igen när flaggan tas bort
-//      - Kopplas till toggle flag
+    public void updateMinesLeftCounter(Tile tile) {
+        if (tile.isFlagged()) {
+            numberOfMinesLeft--;
+        } else {
+            numberOfMinesLeft++;
+        }
+        minesLeftCounter.setText("Minor kvar: " + String.valueOf(numberOfMinesLeft));
     }
 
     public void showVictory() {

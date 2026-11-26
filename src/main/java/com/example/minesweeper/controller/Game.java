@@ -47,6 +47,7 @@ public class Game {
                     } else if (event.getButton() == MouseButton.SECONDARY) {
                         if (!tile.isRevealed()) {
                             tile.toggleFlag();
+                            gameView.updateMinesLeftCounter(tile);
                             gameView.updateButtonAppearance(tile);
                         }
                     }

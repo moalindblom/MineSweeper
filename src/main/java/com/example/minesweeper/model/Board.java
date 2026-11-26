@@ -7,8 +7,6 @@ import java.util.Random;
 public class Board {
 
     private final Tile[][] tiles = new Tile[10][10];
-    private int numberOfMinesLeft = 10;
-
     private boolean lost = false;
 
     public Board() {
@@ -119,6 +117,5 @@ public class Board {
                 tiles[row][column].reset();
             }
         }
-        numberOfMinesLeft = 10;
     }
 }
