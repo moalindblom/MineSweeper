@@ -37,9 +37,9 @@ public class Game {
                         }
                         board.reveal(tile);
 
-                        for (int r = 0; r < 10; r++) {
-                            for (int c = 0; c < 10; c++) {
-                                Tile currentTile = board.getTile(r, c);
+                        for (int currentRow = 0; currentRow < 10; currentRow++) {
+                            for (int currentColumn = 0; currentColumn < 10; currentColumn++) {
+                                Tile currentTile = board.getTile(currentRow, currentColumn);
                                 gameView.updateButtonAppearance(currentTile);
                             }
                         }

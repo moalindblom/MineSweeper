@@ -9,6 +9,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 
 public class GameView {
@@ -27,8 +28,13 @@ public class GameView {
         return buttons[row][column];
     }
 
+    public void showMineCounter(){
+        minesLeftCounter.setText("Mine counter: " + numberOfMinesLeft);
+        minesLeftCounter.setFont(Font.font("Goudy Stout", 15));
+    }
+
     public VBox getBoardView() {
-        minesLeftCounter.setText("Minor kvar: " + numberOfMinesLeft);
+        showMineCounter();
         VBox vBox = new VBox(minesLeftCounter, buildBoard());
         vBox.setStyle("-fx-background-color: pink;");
         vBox.setSpacing(10);
@@ -107,7 +113,7 @@ public class GameView {
         } else {
             numberOfMinesLeft++;
         }
-        minesLeftCounter.setText("Minor kvar: " + numberOfMinesLeft);
+        showMineCounter();
     }
 
     public boolean showVictory() {
@@ -116,6 +122,7 @@ public class GameView {
         alert.setContentText("Vill du spela igen?");
         alert.getButtonTypes().setAll(newGameButton, exitButton);
 
+        styleAlert();
         return alert.showAndWait().orElse(exitButton) == newGameButton;
     }
 
@@ -125,12 +132,13 @@ public class GameView {
         alert.setContentText("Vill du spela igen?");
         alert.getButtonTypes().setAll(newGameButton, exitButton);
 
+        styleAlert();
         return alert.showAndWait().orElse(exitButton) == newGameButton;
     }
 
     public void refreshBoard() {
         numberOfMinesLeft = 10;
-        minesLeftCounter.setText("Minor kvar: " + numberOfMinesLeft);
+        showMineCounter();
 
         for (Button[] value : buttons) {
             for (Button button : value) {
@@ -143,5 +151,56 @@ public class GameView {
                 button.setMinSize(40, 40);
             }
         }
+    }
+
+    private void styleAlert() {
+        alert.setGraphic(null);
+
+        // Dialogens bakgrund
+        alert.getDialogPane().setStyle(
+                "-fx-background-color: pink;" +
+                        "-fx-font-family: 'Arial';");
+
+        // Headerns bakgrund
+        alert.getDialogPane().lookup(".header-panel").setStyle(
+                "-fx-background-color: #ffb6c1;");
+
+        // Rubriktexten
+        alert.getDialogPane().lookup(".header-panel .label").setStyle(
+                "-fx-text-fill: black;" +
+                        "-fx-font-size: 20px;");
+
+        // Innehållstexten
+        alert.getDialogPane().lookup(".content").setStyle(
+                "-fx-text-fill: black;" +
+                        "-fx-font-size: 14px;");
+
+        Button newGameButton = (Button) alert.getDialogPane()
+                .lookupButton(this.newGameButton);
+
+        Button exitButton = (Button) alert.getDialogPane()
+                .lookupButton(this.exitButton);
+
+        newGameButton.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-text-fill: pink;" +
+                        "-fx-font-size: 18px;" +
+                        "-fx-border-color: black;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 8;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 8;" +
+                        "-fx-padding: 8 16 8 16;");
+
+        exitButton.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-text-fill: pink;" +
+                        "-fx-font-size: 18px;" +
+                        "-fx-border-color: black;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 8;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 8;" +
+                        "-fx-padding: 8 16 8 16;");
     }
 }
