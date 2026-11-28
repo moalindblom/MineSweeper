@@ -40,7 +40,7 @@ public class Game {
                         for (int currentRow = 0; currentRow < 10; currentRow++) {
                             for (int currentColumn = 0; currentColumn < 10; currentColumn++) {
                                 Tile currentTile = board.getTile(currentRow, currentColumn);
-                                gameView.updateButtonAppearance(currentTile);
+                                gameView.updateTileButton(currentTile);
                             }
                         }
 
@@ -64,8 +64,8 @@ public class Game {
                     } else if (event.getButton() == MouseButton.SECONDARY) {
                         if (!tile.isRevealed()) {
                             tile.toggleFlag();
-                            gameView.updateMinesLeftCounter(tile);
-                            gameView.updateButtonAppearance(tile);
+                            gameView.updateRemainingMines(tile);
+                            gameView.updateTileButton(tile);
                         }
                     }
                 });
