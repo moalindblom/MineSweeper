@@ -32,8 +32,8 @@ public class GameView {
     private final Text minesLeftCounter = new Text();
     private int numberOfMinesLeft = 10;
 
-    private final ButtonType newGameButton = new ButtonType("Nytt spel");
-    private final ButtonType exitButton = new ButtonType("Avsluta");
+    private final ButtonType newGameButton = new ButtonType("New game");
+    private final ButtonType exitButton = new ButtonType("Exit");
     private final Alert alert = new Alert(Alert.AlertType.INFORMATION);
 
     public Button getButton(int row, int column) {
@@ -43,23 +43,21 @@ public class GameView {
     public void buttonStyle(Button button) {
         button.setMinSize(40, 39);
         button.setMaxSize(40, 39);
-        button.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, " +
-                        "#718A98 0%, " +
-                        "#526D7C 50%, " +
-                        "#3E5665 100%);" +
-                        "-fx-border-color: #354A56;" +
-                        "-fx-border-width: 1;" +
-                        "-fx-background-radius: 0;" +
-                        "-fx-border-radius: 0;"
-        );
+        button.setStyle("-fx-background-color: linear-gradient(to bottom, " +
+                "#718A98 0%, " +
+                "#526D7C 50%, " +
+                "#3E5665 100%);" +
+                "-fx-border-color: #354A56;" +
+                "-fx-border-width: 1;" +
+                "-fx-background-radius: 0;" +
+                "-fx-border-radius: 0;");
     }
 
     public void revealedButtonStyle(Button button) {
         button.setStyle("-fx-background-radius: 0;" +
-                        "-fx-background-color: rgba(255, 255, 255, 0.65);" +
-                        "-fx-border-color: white;" +
-                        "-fx-border-radius: 0;");
+                "-fx-background-color: rgba(255, 255, 255, 0.65);" +
+                "-fx-border-color: white;" +
+                "-fx-border-radius: 0;");
     }
 
     public void showMineCounter() {
@@ -154,9 +152,16 @@ public class GameView {
     }
 
     public boolean showVictory() {
-        alert.setTitle("HURRA!");
-        alert.setHeaderText("Du vann!");
-        alert.setContentText("Vill du spela igen?");
+        alert.setTitle(null);
+        alert.setHeaderText(null);
+        alert.setContentText(null);
+        alert.setGraphic(null);
+
+        ImageView victoryView = new ImageView(victory);
+        victoryView.setFitWidth(600);
+        victoryView.setPreserveRatio(true);
+        alert.getDialogPane().setContent(victoryView);
+
         alert.getButtonTypes().setAll(newGameButton, exitButton);
 
         styleAlert();
@@ -164,9 +169,16 @@ public class GameView {
     }
 
     public boolean showGameOver() {
-        alert.setTitle("OJDÅ!");
-        alert.setHeaderText("Du klickade på en mina");
-        alert.setContentText("Vill du spela igen?");
+        alert.setTitle(null);
+        alert.setHeaderText(null);
+        alert.setContentText(null);
+        alert.setGraphic(null);
+
+        ImageView gameOverView = new ImageView(gameOver);
+        gameOverView.setFitWidth(600);
+        gameOverView.setPreserveRatio(true);
+        alert.getDialogPane().setContent(gameOverView);
+
         alert.getButtonTypes().setAll(newGameButton, exitButton);
 
         styleAlert();
@@ -188,53 +200,44 @@ public class GameView {
     }
 
     private void styleAlert() {
-        alert.setGraphic(null);
-
-        // Dialogens bakgrund
         alert.getDialogPane().setStyle(
-                "-fx-background-color: pink;" +
-                        "-fx-font-family: 'Arial';");
+                "-fx-background-color: linear-gradient(to bottom, " +
+                        "#718A98 0%, " +
+                        "#526D7C 35%, " +
+                        "#3E5665 75%, " +
+                        "#263640 100%);");
 
-        // Headerns bakgrund
-        alert.getDialogPane().lookup(".header-panel").setStyle(
-                "-fx-background-color: #ffb6c1;");
+        Button newGame = (Button) alert.getDialogPane().lookupButton(this.newGameButton);
+        Button exit = (Button) alert.getDialogPane().lookupButton(this.exitButton);
 
-        // Rubriktexten
-        alert.getDialogPane().lookup(".header-panel .label").setStyle(
-                "-fx-text-fill: black;" +
-                        "-fx-font-size: 20px;");
+        newGame.setMinWidth(140);
+        newGame.setMinHeight(40);
 
-        // Innehållstexten
-        alert.getDialogPane().lookup(".content").setStyle(
-                "-fx-text-fill: black;" +
-                        "-fx-font-size: 14px;");
-
-        Button newGameButton = (Button) alert.getDialogPane()
-                .lookupButton(this.newGameButton);
-
-        Button exitButton = (Button) alert.getDialogPane()
-                .lookupButton(this.exitButton);
-
-        newGameButton.setStyle(
-                "-fx-background-color: white;" +
-                        "-fx-text-fill: pink;" +
-                        "-fx-font-size: 18px;" +
-                        "-fx-border-color: black;" +
-                        "-fx-border-width: 1;" +
-                        "-fx-border-radius: 8;" +
+        newGame.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, #E0AC50, #B87526);" +
+                        "-fx-text-fill: #252525;" +
+                        "-fx-font-size: 14px;" +
                         "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 8;" +
-                        "-fx-padding: 8 16 8 16;");
-
-        exitButton.setStyle(
-                "-fx-background-color: white;" +
-                        "-fx-text-fill: pink;" +
-                        "-fx-font-size: 18px;" +
-                        "-fx-border-color: black;" +
+                        "-fx-border-color: #80531D;" +
                         "-fx-border-width: 1;" +
-                        "-fx-border-radius: 8;" +
+                        "-fx-background-radius: 4;" +
+                        "-fx-border-radius: 4;" +
+                        "-fx-padding: 8 18 8 18;"
+        );
+
+        exit.setMinWidth(140);
+        exit.setMinHeight(40);
+
+        exit.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, #718A98, #3E5665);" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 14px;" +
                         "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 8;" +
-                        "-fx-padding: 8 16 8 16;");
+                        "-fx-border-color: #354A56;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-background-radius: 4;" +
+                        "-fx-border-radius: 4;" +
+                        "-fx-padding: 8 18 8 18;"
+        );
     }
 }
