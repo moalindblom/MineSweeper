@@ -6,18 +6,18 @@ import com.example.minesweeper.view.GameView;
 import javafx.scene.control.Button;
 import javafx.scene.input.MouseButton;
 
-public class Game {
+public class GameController {
 
     private final Board board;
     private final GameView gameView;
     private boolean firstClick = true;
 
-    public Game(Board board, GameView gameView) {
+    public GameController(Board board, GameView gameView) {
         this.board = board;
         this.gameView = gameView;
     }
 
-    public void handleMouseClick() {
+    public void handleTileClick() {
         for (int row = 0; row < 10; row++) {
             for (int column = 0; column < 10; column++) {
 
