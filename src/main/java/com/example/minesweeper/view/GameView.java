@@ -40,6 +40,28 @@ public class GameView {
         return buttons[row][column];
     }
 
+    public void buttonStyle(Button button) {
+        button.setMinSize(40, 39);
+        button.setMaxSize(40, 39);
+        button.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, " +
+                        "#718A98 0%, " +
+                        "#526D7C 50%, " +
+                        "#3E5665 100%);" +
+                        "-fx-border-color: #354A56;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-background-radius: 0;" +
+                        "-fx-border-radius: 0;"
+        );
+    }
+
+    public void revealedButtonStyle(Button button) {
+        button.setStyle("-fx-background-radius: 0;" +
+                        "-fx-background-color: rgba(255, 255, 255, 0.65);" +
+                        "-fx-border-color: white;" +
+                        "-fx-border-radius: 0;");
+    }
+
     public void showMineCounter() {
         minesLeftCounter.setText(String.format("%03d", numberOfMinesLeft));
         minesLeftCounter.setFont(counterFont);
@@ -70,15 +92,6 @@ public class GameView {
         return stackPane;
     }
 
-    public VBox getBoardView() {
-        showMineCounter();
-        VBox vBox = new VBox(minesLeftCounter, buildBoard());
-        vBox.setSpacing(10);
-        vBox.setPadding(new Insets(10));
-
-        return vBox;
-    }
-
     public GridPane buildBoard() {
         GridPane gridPane = new GridPane();
 
@@ -87,15 +100,7 @@ public class GameView {
             for (int column = 0; column < buttons[row].length; column++) {
                 Button button = new Button();
                 buttons[row][column] = button;
-
-                button.setMinSize(40, 39);
-                button.setMaxSize(40, 39);
-
-//                button.setStyle("-fx-background-color: #9C5A3C;" +
-//                                "-fx-border-color: #4A271A;" +
-//                                "-fx-border-width: 1;" +
-//                                "-fx-background-radius: 3;" +
-//                                "-fx-border-radius: 3;");
+                buttonStyle(button);
 
                 gridPane.add(button, column, row);
             }
@@ -105,9 +110,7 @@ public class GameView {
 
     public void updateButtonAppearance(Tile tile) {
         Button button = buttons[tile.getRow()][tile.getColumn()];
-
-        button.setMinSize(40, 39);
-        button.setMaxSize(40, 39);
+        buttonStyle(button);
 
         ImageView showHazardIcon = new ImageView(hazardIcon);
         showHazardIcon.setPreserveRatio(false);
@@ -121,11 +124,6 @@ public class GameView {
 
         button.setGraphic(null);
         button.setText("");
-//        button.setStyle("-fx-background-color: #526653;" +
-//                "-fx-border-color: #34483D;" +
-//                "-fx-border-width: 1;" +
-//                "-fx-background-radius: 3;" +
-//                "-fx-border-radius: 3;");
 
         if (tile.isFlagged() && !tile.isRevealed()) {
             button.setGraphic(showHazardIcon);
@@ -138,20 +136,11 @@ public class GameView {
 
         } else if (tile.isRevealed() && tile.getNearbyMines() > 0) {
             button.setText(String.valueOf(tile.getNearbyMines()));
-            button.setStyle(
-                    "-fx-background-radius: 0;" +
-                            "-fx-background-color: rgba(255, 255, 255, 0.65);" +
-                            "-fx-border-color: white;" +
-                            "-fx-border-radius: 0;"
-            );
+            button.setFont(Font.font("Courier new", 18));
+            revealedButtonStyle(button);
 
         } else if (tile.isRevealed()) {
-            button.setStyle(
-                    "-fx-background-radius: 0;" +
-                            "-fx-background-color: rgba(255, 255, 255, 0.65);" +
-                            "-fx-border-color: white;" +
-                            "-fx-border-radius: 0;"
-            );
+            revealedButtonStyle(button);
         }
     }
 
@@ -193,14 +182,7 @@ public class GameView {
                 button.setGraphic(null);
                 button.setText("");
                 button.setStyle("");
-//                button.setStyle("-fx-background-color: #526653;" +
-//                        "-fx-border-color: #34483D;" +
-//                        "-fx-border-width: 1;" +
-//                        "-fx-background-radius: 3;" +
-//                        "-fx-border-radius: 3;");
-                button.setMinSize(40, 39);
-                button.setMaxSize(40, 39);
-
+                buttonStyle(button);
             }
         }
     }
