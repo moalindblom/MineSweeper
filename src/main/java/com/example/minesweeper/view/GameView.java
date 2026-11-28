@@ -2,146 +2,234 @@ package com.example.minesweeper.view;
 
 import com.example.minesweeper.model.Tile;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 import javafx.scene.text.Text;
+
+import java.util.Objects;
 
 public class GameView {
 
     private final Button[][] buttons = new Button[10][10];
-    private final Image flagIcon = new Image("hazardIcon.png");
-    private final Image mineIcon = new Image("nukeIcon.png");
-    private final Text minesLeftCounter = new Text();
-    private int numberOfMinesLeft = 10;
 
-    private final ButtonType newGameButton = new ButtonType("Nytt spel");
-    private final ButtonType exitButton = new ButtonType("Avsluta");
+    private final Image hazardIcon = new Image(Objects.requireNonNull(getClass().getResource("/images/hazardIcon.png")).toExternalForm());
+    private final Image nukeIcon = new Image(Objects.requireNonNull(getClass().getResource("/images/nukeIcon.png")).toExternalForm());
+    private final Image background = new Image(Objects.requireNonNull(getClass().getResource("/images/background.png")).toExternalForm());
+    private final Image victory = new Image(Objects.requireNonNull(getClass().getResource("/images/victory.png")).toExternalForm());
+    private final Image gameOver = new Image(Objects.requireNonNull(getClass().getResource("/images/gameOver.png")).toExternalForm());
+
+    private final Font counterFont = Font.loadFont(Objects.requireNonNull(getClass().getResource("/fonts/DSEG7Classic-Regular.ttf")).toExternalForm(), 27);
+
+    private final Text remainingMines = new Text();
+    private int numberOfRemainingMines = 10;
+
+    private final ButtonType newGameButton = new ButtonType("New game");
+    private final ButtonType exitButton = new ButtonType("Exit");
     private final Alert alert = new Alert(Alert.AlertType.INFORMATION);
 
-    public Button getButton(int row, int column) {
-        return buttons[row][column];
+    public StackPane getGameView() {
+        ImageView backgroundView = new ImageView(background);
+        backgroundView.setFitWidth(1000);
+        backgroundView.setFitHeight(500);
+        backgroundView.setPreserveRatio(true);
+
+        GridPane board = createBoard();
+        board.setMaxSize(
+                javafx.scene.layout.Region.USE_PREF_SIZE,
+                javafx.scene.layout.Region.USE_PREF_SIZE);
+
+        updateRemainingMinesDisplay();
+
+        StackPane stackPane = new StackPane(backgroundView, board, remainingMines);
+
+        StackPane.setAlignment(board, Pos.CENTER_RIGHT);
+        StackPane.setMargin(board, new Insets(0, 42, -3, 0));
+
+        StackPane.setAlignment(remainingMines, Pos.TOP_LEFT);
+        StackPane.setMargin(remainingMines, new Insets(60, 0, 0, 410));
+
+        return stackPane;
     }
 
-    public VBox getBoardView() {
-        minesLeftCounter.setText("Minor kvar: " + numberOfMinesLeft);
-        VBox vBox = new VBox(minesLeftCounter, buildBoard());
-        vBox.setStyle("-fx-background-color: pink;");
-        vBox.setSpacing(10);
-        vBox.setPadding(new Insets(10));
-
-        return vBox;
-    }
-
-    public GridPane buildBoard() {
+    private GridPane createBoard() {
         GridPane gridPane = new GridPane();
 
-        gridPane.setStyle("-fx-background-color: gray;");
         gridPane.setPadding(new Insets(10));
         for (int row = 0; row < buttons.length; row++) {
             for (int column = 0; column < buttons[row].length; column++) {
                 Button button = new Button();
                 buttons[row][column] = button;
+                styleHiddenButton(button);
 
-                button.setStyle("-fx-background-radius: 0;" +
-                        "-fx-background-color: lightgray;" +
-                        "-fx-border-color: gray;" +
-                        "-fx-border-radius: 0;");
-                button.setMinSize(40, 40);
-
-                gridPane.add(button, row, column);
+                gridPane.add(button, column, row);
             }
         }
         return gridPane;
     }
 
-    public void updateButtonAppearance(Tile tile) {
-        Button button = buttons[tile.getRow()][tile.getColumn()];
-
-        button.setMinSize(40, 40);
-
-        ImageView hazardIcon = new ImageView(flagIcon);
-        hazardIcon.setFitWidth(30);
-        hazardIcon.setFitHeight(30);
-
-        ImageView nukeIcon = new ImageView(mineIcon);
-        nukeIcon.setFitWidth(30);
-        nukeIcon.setFitHeight(30);
-
-        button.setGraphic(null);
-        button.setText("");
-        button.setStyle("-fx-background-radius: 0;" +
-                "-fx-background-color: lightgray;" +
-                "-fx-border-color: gray;" +
-                "-fx-border-radius: 0;");
-
-        if (tile.isFlagged() && !tile.isRevealed()) {
-            button.setGraphic(hazardIcon);
-
-        } else if (tile.isRevealed() && tile.hasMine()) {
-            button.setGraphic(nukeIcon);
-            button.setStyle("-fx-background-color: red;" +
-                    "-fx-border-color: gray;" +
-                    "-fx-border-radius: 0;");
-
-        } else if (tile.isRevealed() && tile.getNearbyMines() > 0) {
-            button.setText(String.valueOf(tile.getNearbyMines()));
-            button.setStyle("-fx-background-color: white;" +
-                    "-fx-border-color: gray;" +
-                    "-fx-border-radius: 0;");
-
-        } else if (tile.isRevealed()) {
-            button.setStyle("-fx-background-color: white;" +
-                    "-fx-border-color: gray;" +
-                    "-fx-border-radius: 0;");
-        }
-    }
-
-    public void updateMinesLeftCounter(Tile tile) {
-        if (tile.isFlagged()) {
-            numberOfMinesLeft--;
-        } else {
-            numberOfMinesLeft++;
-        }
-        minesLeftCounter.setText("Minor kvar: " + numberOfMinesLeft);
-    }
-
-    public boolean showVictory() {
-        alert.setTitle("HURRA!");
-        alert.setHeaderText("Du vann!");
-        alert.setContentText("Vill du spela igen?");
-        alert.getButtonTypes().setAll(newGameButton, exitButton);
-
-        return alert.showAndWait().orElse(exitButton) == newGameButton;
-    }
-
-    public boolean showGameOver() {
-        alert.setTitle("OJDÅ!");
-        alert.setHeaderText("Du klickade på en mina");
-        alert.setContentText("Vill du spela igen?");
-        alert.getButtonTypes().setAll(newGameButton, exitButton);
-
-        return alert.showAndWait().orElse(exitButton) == newGameButton;
+    public Button getButton(int row, int column) {
+        return buttons[row][column];
     }
 
     public void refreshBoard() {
-        numberOfMinesLeft = 10;
-        minesLeftCounter.setText("Minor kvar: " + numberOfMinesLeft);
+        numberOfRemainingMines = 10;
+        updateRemainingMinesDisplay();
 
         for (Button[] value : buttons) {
             for (Button button : value) {
                 button.setGraphic(null);
                 button.setText("");
-                button.setStyle("-fx-background-radius: 0;" +
-                        "-fx-background-color: lightgray;" +
-                        "-fx-border-color: gray;" +
-                        "-fx-border-radius: 0;");
-                button.setMinSize(40, 40);
+                styleHiddenButton(button);
             }
         }
+    }
+
+    public void updateTileButton(Tile tile) {
+        Button button = buttons[tile.getRow()][tile.getColumn()];
+        styleHiddenButton(button);
+
+        ImageView showHazardIcon = new ImageView(hazardIcon);
+        showHazardIcon.setPreserveRatio(false);
+        showHazardIcon.setFitWidth(30);
+        showHazardIcon.setFitHeight(30);
+
+        ImageView showNukeIcon = new ImageView(nukeIcon);
+        showNukeIcon.setPreserveRatio(false);
+        showNukeIcon.setFitWidth(30);
+        showNukeIcon.setFitHeight(30);
+
+        button.setGraphic(null);
+        button.setText("");
+
+        if (tile.isFlagged() && !tile.isRevealed()) {
+            button.setGraphic(showHazardIcon);
+
+        } else if (tile.isRevealed() && tile.hasMine()) {
+            button.setGraphic(showNukeIcon);
+            button.setStyle("-fx-background-color: transparent;" +
+                    "-fx-border-color: white;" +
+                    "-fx-border-radius: 0;");
+
+        } else if (tile.isRevealed() && tile.getNearbyMines() > 0) {
+            button.setText(String.valueOf(tile.getNearbyMines()));
+            button.setFont(Font.font("Courier new", 18));
+            styleRevealedButton(button);
+
+        } else if (tile.isRevealed()) {
+            styleRevealedButton(button);
+        }
+    }
+
+    public void updateRemainingMines(Tile tile) {
+        if (tile.isFlagged()) {
+            numberOfRemainingMines--;
+        } else {
+            numberOfRemainingMines++;
+        }
+        updateRemainingMinesDisplay();
+    }
+
+    private void updateRemainingMinesDisplay() {
+        remainingMines.setText(String.format("%03d", numberOfRemainingMines));
+        remainingMines.setFont(counterFont);
+        remainingMines.setFill(Color.web("#D6B64C"));
+    }
+
+    public boolean showVictory() {
+        ImageView victoryView = new ImageView(victory);
+        victoryView.setFitWidth(600);
+        victoryView.setPreserveRatio(true);
+        alert.getDialogPane().setContent(victoryView);
+
+        alert.getButtonTypes().setAll(newGameButton, exitButton);
+
+        styleEndGameAlert();
+        return alert.showAndWait().orElse(exitButton) == newGameButton;
+    }
+
+    public boolean showGameOver() {
+        ImageView gameOverView = new ImageView(gameOver);
+        gameOverView.setFitWidth(600);
+        gameOverView.setPreserveRatio(true);
+        alert.getDialogPane().setContent(gameOverView);
+
+        alert.getButtonTypes().setAll(newGameButton, exitButton);
+
+        styleEndGameAlert();
+        return alert.showAndWait().orElse(exitButton) == newGameButton;
+    }
+
+    private void styleHiddenButton(Button button) {
+        button.setMinSize(40, 39);
+        button.setMaxSize(40, 39);
+        button.setStyle("-fx-background-color: linear-gradient(to bottom, " +
+                "#718A98 0%, " +
+                "#526D7C 50%, " +
+                "#3E5665 100%);" +
+                "-fx-border-color: #354A56;" +
+                "-fx-border-width: 1;" +
+                "-fx-background-radius: 0;" +
+                "-fx-border-radius: 0;");
+    }
+
+    private void styleRevealedButton(Button button) {
+        button.setStyle("-fx-background-radius: 0;" +
+                "-fx-background-color: rgba(255, 255, 255, 0.65);" +
+                "-fx-border-color: white;" +
+                "-fx-border-radius: 0;");
+    }
+
+    private void styleEndGameAlert() {
+        alert.setTitle(null);
+        alert.setHeaderText(null);
+        alert.setContentText(null);
+        alert.setGraphic(null);
+        alert.getDialogPane().setStyle(
+                "-fx-background-color: linear-gradient(to bottom, " +
+                        "#718A98 0%, " +
+                        "#526D7C 35%, " +
+                        "#3E5665 75%, " +
+                        "#263640 100%);");
+
+        Button newGame = (Button) alert.getDialogPane().lookupButton(this.newGameButton);
+        Button exit = (Button) alert.getDialogPane().lookupButton(this.exitButton);
+
+        newGame.setMinWidth(140);
+        newGame.setMinHeight(40);
+
+        newGame.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, #E0AC50, #B87526);" +
+                        "-fx-text-fill: #252525;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-border-color: #80531D;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-background-radius: 4;" +
+                        "-fx-border-radius: 4;" +
+                        "-fx-padding: 8 18 8 18;"
+        );
+
+        exit.setMinWidth(140);
+        exit.setMinHeight(40);
+
+        exit.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, #718A98, #3E5665);" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-border-color: #354A56;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-background-radius: 4;" +
+                        "-fx-border-radius: 4;" +
+                        "-fx-padding: 8 18 8 18;"
+        );
     }
 }

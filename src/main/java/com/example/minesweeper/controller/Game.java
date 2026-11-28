@@ -37,10 +37,10 @@ public class Game {
                         }
                         board.reveal(tile);
 
-                        for (int r = 0; r < 10; r++) {
-                            for (int c = 0; c < 10; c++) {
-                                Tile currentTile = board.getTile(r, c);
-                                gameView.updateButtonAppearance(currentTile);
+                        for (int currentRow = 0; currentRow < 10; currentRow++) {
+                            for (int currentColumn = 0; currentColumn < 10; currentColumn++) {
+                                Tile currentTile = board.getTile(currentRow, currentColumn);
+                                gameView.updateTileButton(currentTile);
                             }
                         }
 
@@ -64,8 +64,8 @@ public class Game {
                     } else if (event.getButton() == MouseButton.SECONDARY) {
                         if (!tile.isRevealed()) {
                             tile.toggleFlag();
-                            gameView.updateMinesLeftCounter(tile);
-                            gameView.updateButtonAppearance(tile);
+                            gameView.updateRemainingMines(tile);
+                            gameView.updateTileButton(tile);
                         }
                     }
                 });
